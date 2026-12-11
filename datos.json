@@ -12,7 +12,7 @@
       "color": "#ff4f6d",
       "forma": "estrella",
       "icono": "hola",
-      "anim": "saludo",
+      "anim": "asentir",
       "dir": [
         0.3,
         0.42,
@@ -40,7 +40,7 @@
       "color": "#2e6bff",
       "forma": "circulo",
       "icono": "birrete",
-      "anim": "giro",
+      "anim": "salto",
       "dir": [
         -0.5,
         -0.22,
