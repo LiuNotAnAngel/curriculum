@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Currículum 3D de Liu</title>
+<meta name="claude:search" content="Currículum personal interactivo en 3D. Un personaje animado de estilo dibujo lleva pegatinas en la cara; al pulsar una, el personaje gira con una animación y aparece una tarjeta con formación, experiencia, proyectos, habilidades o contacto. Fondo amarillo tipo póster y aspecto cel-shading.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juguetón y cercano, como un cuaderno lleno de pegatinas.
+   IDEA: una lámina de pegatinas troqueladas; cada pegatina es una sección del CV.
+   PICTURE: el personaje 3D cel-shading ocupa el centro de la pantalla, con las pegatinas en la cara.
+   COLOUR and TYPE: amarillo sol de fondo, tinta azul noche, rosa chicle y azul eléctrico; Fredoka + Nunito.
+   LAYOUT: lienzo a pantalla completa, nombre arriba a la izquierda, chips abajo, tarjeta a la derecha (hoja inferior en móvil). */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffd84d,#17192f);--bg2:light-dark(#ffe788,#222547);
+  --ink:light-dark(#1b1b2f,#f4f1ff);--soft:light-dark(#4a4660,#b9b5d6);
+  --card:light-dark(#ffffff,#24274a);--line:light-dark(#1b1b2f,#0b0c1a);
+  --pink:#ff4f6d;--blue:#2e6bff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;background:
+  radial-gradient(circle at 50% 58%,var(--bg2) 0 32%,transparent 32.2%),
+  radial-gradient(circle,color-mix(in srgb,var(--ink) 9%,transparent) 1.4px,transparent 1.6px) 0 0/26px 26px,var(--bg)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+header{position:fixed;top:clamp(16px,3vw,36px);left:max(5vw,16px);pointer-events:none;max-width:min(460px,90vw)}
+h1{font:700 clamp(44px,7vw,88px)/1 Fredoka,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+.sub{font:500 clamp(18px,2vw,22px)/1.3 Fredoka,system-ui,sans-serif;margin:.35em 0 0}
+.hint{margin:.6em 0 0;color:var(--soft);font-size:16px}
+.note{position:fixed;right:max(5vw,16px);top:clamp(16px,3vw,36px);font-size:13px;color:var(--soft);margin:0;max-width:220px;text-align:right}
+nav{position:fixed;left:0;right:0;bottom:clamp(14px,3vh,30px);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 16px;transition:opacity .3s}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);font:500 16px Fredoka,system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--line);transition:transform .15s}
+.chip:hover{transform:translateY(-2px)}.chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip i{width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid #fff;outline:1.5px solid var(--line)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#tip{position:fixed;pointer-events:none;padding:6px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font:500 15px Fredoka,system-ui,sans-serif;opacity:0;transform:translate(-50%,-140%);transition:opacity .15s;white-space:nowrap}
+#tip.on{opacity:1}
+.card{position:fixed;right:max(4vw,16px);top:50%;width:min(430px,40vw);max-height:82vh;overflow:auto;background:var(--card);
+  border:2.5px solid var(--line);border-radius:26px;box-shadow:8px 8px 0 var(--line);padding:24px 26px 20px;
+  transform:translate(30px,-50%) rotate(2deg);opacity:0;visibility:hidden;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .25s,visibility 0s .45s}
+.card.open{transform:translate(0,-50%) rotate(0);opacity:1;visibility:visible;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .25s}
+.ctop{display:flex;align-items:center;gap:10px}
+.badge{width:40px;height:40px;flex:none}
+.kicker{margin:0;font:500 15px Fredoka,system-ui,sans-serif;color:var(--soft);flex:1}
+.x{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 22px/1 Fredoka,sans-serif;cursor:pointer;flex:none}
+.card h2{font:700 clamp(30px,3.2vw,40px)/1.05 Fredoka,system-ui,sans-serif;margin:10px 0 6px;text-wrap:balance}
+.intro{margin:0 0 14px;color:var(--soft)}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.items li{border-left:5px solid var(--c);padding:2px 0 2px 14px}
+.items b{display:block;font:500 19px/1.25 Fredoka,system-ui,sans-serif}
+.meta{font-size:14px;color:var(--soft)}.meta span{white-space:nowrap}
+.items p{margin:4px 0 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tags span{padding:3px 11px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);border:1.5px solid var(--c);font-size:14px;font-weight:700}
+.items a{color:inherit;font-weight:700;overflow-wrap:anywhere}
+.cnav{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
+.cnav .chip{box-shadow:0 2px 0 var(--line);font-size:15px}
+#msg{position:fixed;inset:0;display:grid;place-items:center;font:500 20px Fredoka,system-ui,sans-serif;pointer-events:none;transition:opacity .4s}
+@media(max-width:700px){
+  .note{display:none}
+  .card{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:56vh;transform:translateY(40px);border-radius:22px;box-shadow:5px 5px 0 var(--line);padding:18px 18px 14px}
+  .card.open{transform:none}
+  body.reading nav,body.reading header{opacity:0;pointer-events:none}
+  header{transition:opacity .3s}
+}
+@media(prefers-reduced-motion:reduce){.card,.card.open,.chip{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<div id="stage" aria-hidden="true"></div>
+<header>
+  <h1>Liu</h1>
+  <p class="sub">Mi currículum, en 3D</p>
+  <p class="hint">Toca una pegatina de mi cara para conocerme.</p>
+</header>
+<p class="note">Contenido de ejemplo: cámbialo en SECCIONES (ver README).</p>
+<div id="msg">Cargando personaje…</div>
+<nav id="chips" aria-label="Secciones del currículum"></nav>
+<div id="tip"></div>
+<aside class="card" id="card" role="dialog" aria-labelledby="ct" aria-hidden="true">
+  <div class="ctop"><svg class="badge" id="cbadge" viewBox="-128 -128 256 256"></svg><p class="kicker" id="ck"></p><button class="x" id="cx" aria-label="Cerrar">×</button></div>
+  <h2 id="ct"></h2>
+  <p class="intro" id="ci"></p>
+  <ul class="items" id="cb"></ul>
+  <div class="cnav"><button class="chip" id="cp">← Anterior</button><button class="chip" id="cn">Siguiente →</button></div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+/* ============ 1. CONFIGURACIÓN: cambia aquí tu modelo ============ */
+const CONFIG = {
+  modelUrl: 'modelo/liu.glb', // tu GLB. Vacío ('') = personaje de ejemplo
+  altura: 3.2,           // altura a la que se escala tu modelo
+  prefijoPegatina: 'sticker_', // objetos del GLB llamados sticker_<id> serán clicables
+  clipReposo: 'Idle',    // animación en bucle del GLB (si existe)
+  giroTarjeta: 0.55,     // cuánto se gira el personaje hacia la tarjeta (radianes)
+  movCabeza: 0,         // cuánto mueve la cabeza tu modelo (0 = quieta, sin corte visible; 0.2 = sigue un poco al ratón)
+  guino: { ancho:0.115, alto:0.072, piel:'#d9a27c' }, // párpado del guiño (objeto vacío 'guino' en el GLB, arriba-centro del ojo)
+  colorCejas: '#1c1618', // cejas 3D (objetos vacíos ceja_izq y ceja_der en el GLB)
+  tamPegatina: 0.15      // tamaño de las pegatinas que se crean sobre objetos vacíos sticker_<id> (unidades del GLB)
+};
+
+/* ============ 2. CONTENIDO: tus secciones del CV ============ */
+const SECCIONES = [
+  { id:'sobre-mi', titulo:'Sobre mí', color:'#ff4f6d', forma:'estrella', icono:'hola', anim:'saludo',
+    dir:[0.3,0.42,0.86], intro:'Hola, soy Liu. Me encanta convertir ideas en cosas que la gente disfruta usando.',
+    items:[{t:'Curiosidad sin fin', p:'Aprendo haciendo: cada proyecto empieza con una pregunta y acaba con algo que se puede tocar.'},
+           {t:'Base en Madrid', m:['España','Disponible en remoto'], p:'Abierto/a a colaborar en proyectos creativos y técnicos.'}] },
+  { id:'formacion', titulo:'Formación', color:'#2e6bff', forma:'circulo', icono:'birrete', anim:'giro',
+    dir:[-0.5,-0.22,0.84], intro:'Dónde he estudiado y qué me llevé de cada etapa.',
+    items:[{t:'Grado en Ingeniería Informática', m:['Universidad de Madrid','2019 – 2023'], p:'Especialidad en gráficos por ordenador e interacción.'},
+           {t:'Curso de modelado 3D con Blender', m:['Formación online','2023'], p:'Modelado, rigging y animación de personajes estilizados.'}] },
+  { id:'experiencia', titulo:'Experiencia', color:'#00b383', forma:'placa', icono:'maletin', anim:'salto',
+    dir:[0.5,-0.22,0.84], intro:'Dónde he trabajado y qué he construido allí.',
+    items:[{t:'Desarrollo frontend', m:['Estudio Lumen','2023 – hoy'], p:'Webs interactivas con React y Three.js para marcas y museos.'},
+           {t:'Prácticas de desarrollo web', m:['Agencia Norte','2022 – 2023'], p:'Maquetación, accesibilidad y pequeñas animaciones con GSAP.'}] },
+  { id:'proyectos', titulo:'Proyectos', color:'#8a4dff', forma:'hexagono', icono:'rayo', anim:'giro',
+    dir:[-0.82,0.18,0.54], intro:'Cosas que he hecho porque me apetecía.',
+    items:[{t:'Este currículum en 3D', m:['Three.js · GSAP'], p:'Un personaje con pegatinas que cuenta mi historia.'},
+           {t:'Recetario de bolsillo', m:['React · PWA'], p:'App sin conexión para guardar y escalar recetas.'},
+           {t:'Bot de horarios', m:['Python'], p:'Avisa por chat de cambios de aula y de examen.'}] },
+  { id:'habilidades', titulo:'Habilidades', color:'#ff8a00', forma:'flor', icono:'codigo', anim:'asentir',
+    dir:[0.82,0.18,0.54], intro:'Mi caja de herramientas.',
+    items:[{t:'Lenguajes', tags:['JavaScript','TypeScript','Python','GLSL']},
+           {t:'Web y 3D', tags:['React','Three.js','GSAP','HTML y CSS']},
+           {t:'Herramientas', tags:['Git','Blender','Figma','Vite']},
+           {t:'Idiomas', tags:['Español · nativo','Inglés · B2']}] },
+  { id:'contacto', titulo:'Contacto', color:'#e8338f', forma:'corazon', icono:'sobre', anim:'saludo',
+    dir:[-0.3,0.42,0.86], intro:'¿Hablamos? Respondo rápido.',
+    items:[{t:'Correo', link:'mailto:tu@correo.com', txt:'tu@correo.com'},
+           {t:'GitHub', link:'https://github.com/tu-usuario', txt:'github.com/tu-usuario'},
+           {t:'LinkedIn', link:'https://www.linkedin.com/in/tu-usuario', txt:'linkedin.com/in/tu-usuario'}] }
+];
+
+/* ============ 3. Tarjetas y botones (funcionan aunque falle el 3D) ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const card = $('card');
+let activo = null, escena = null;
+
+$('chips').innerHTML = SECCIONES.map(s =>
+  `<button class="chip" data-id="${esc(s.id)}" aria-pressed="false" style="--c:${esc(s.color)}"><i></i>${esc(s.titulo)}</button>`).join('');
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) abrir(b.dataset.id); });
+
+function itemHTML(it){
+  const meta = it.m ? `<div class="meta">${it.m.map(x=>`<span>${esc(x)}</span>`).join(' · ')}</div>` : '';
+  const body = it.p ? `<p>${esc(it.p)}</p>` : '';
+  const tags = it.tags ? `<div class="tags">${it.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</div>` : '';
+  const link = it.link ? `<p><a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.txt||it.link)}</a></p>` : '';
+  return `<li><b>${esc(it.t)}</b>${meta}${body}${tags}${link}</li>`;
+}
+function pintarTarjeta(s){
+  const i = SECCIONES.indexOf(s);
+  card.style.setProperty('--c', s.color);
+  $('ck').textContent = `Pegatina ${i+1} de ${SECCIONES.length}`;
+  $('ct').textContent = s.titulo;
+  $('ci').textContent = s.intro || '';
+  $('cb').innerHTML = (s.items||[]).map(itemHTML).join('');
+  $('cbadge').innerHTML = `<path d="${pathSVG(s.forma,110)}" fill="#fff" stroke="#1b1b2f" stroke-width="6"/><path d="${pathSVG(s.forma,90)}" fill="${esc(s.color)}"/>`;
+  document.querySelectorAll('.chip[data-id]').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === s.id));
+  card.classList.add('open'); card.setAttribute('aria-hidden','false');
+  document.body.classList.add('reading');
+}
+function abrir(id){
+  const s = SECCIONES.find(x => x.id === id); if (!s) return;
+  activo = s;
+  if (escena) escena.enfocar(s, () => pintarTarjeta(s)); else pintarTarjeta(s);
+}
+function cerrar(){
+  if (!activo) return;
+  activo = null;
+  card.classList.remove('open'); card.setAttribute('aria-hidden','true');
+  document.body.classList.remove('reading');
+  document.querySelectorAll('.chip[data-id]').forEach(b => b.setAttribute('aria-pressed','false'));
+  if (escena) escena.soltar();
+}
+const mover = d => { const i = activo ? SECCIONES.indexOf(activo) : -1; abrir(SECCIONES[(i + d + SECCIONES.length) % SECCIONES.length].id); };
+$('cx').onclick = cerrar; $('cp').onclick = () => mover(-1); $('cn').onclick = () => mover(1);
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') cerrar();
+  else if (activo && e.key === 'ArrowRight') mover(1);
+  else if (activo && e.key === 'ArrowLeft') mover(-1);
+});
+
+/* ============ 4. Formas de las pegatinas (canvas y SVG) ============ */
+function puntosForma(forma, r){
+  const P = [];
+  if (forma === 'estrella') for (let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, k=i%2?0.62:1; P.push([Math.cos(a)*r*k, Math.sin(a)*r*k]); }
+  else if (forma === 'hexagono') for (let i=0;i<6;i++){ const a=i*Math.PI/3; P.push([Math.cos(a)*r, Math.sin(a)*r]); }
+  else if (forma === 'flor') for (let i=0;i<120;i++){ const a=i/120*Math.PI*2, k=r*(0.9+0.1*Math.cos(a*10)); P.push([Math.cos(a)*k, Math.sin(a)*k]); }
+  else if (forma === 'circulo') for (let i=0;i<64;i++){ const a=i/64*Math.PI*2; P.push([Math.cos(a)*r, Math.sin(a)*r]); }
+  else if (forma === 'corazon') for (let i=0;i<100;i++){ const t=i/100*Math.PI*2, x=16*Math.sin(t)**3, y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)); P.push([x*r/16, (y+2)*r/16]); }
+  else return placa(r);
+  return P;
+}
+function placa(r){ const q=r*0.8, c=r*0.3, P=[]; const centros=[[q-c,q-c],[-(q-c),q-c],[-(q-c),-(q-c)],[q-c,-(q-c)]];
+  centros.forEach(([cx,cy],i) => { for (let j=0;j<=8;j++){ const a=(i*90+j*90/8)*Math.PI/180; P.push([cx+Math.cos(a)*c, cy+Math.sin(a)*c]); } }); return P; }
+const pathSVG = (f,r) => 'M' + puntosForma(f,r).map(p => p.map(n => n.toFixed(1)).join(' ')).join('L') + 'Z';
+function trazar(g, f, r){ g.beginPath(); puntosForma(f,r).forEach(([x,y],i) => i ? g.lineTo(x,y) : g.moveTo(x,y)); g.closePath(); }
+function icono(g, tipo, color){
+  g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const poly = pts => { g.beginPath(); pts.forEach(([x,y],i)=> i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); g.fill(); };
+  if (tipo === 'hola'){ g.font = '700 40px Fredoka, sans-serif'; g.fillText('¡hola!', 0, 6); }
+  else if (tipo === 'codigo'){ g.font = '700 58px Fredoka, sans-serif'; g.fillText('</>', 0, 4); }
+  else if (tipo === 'birrete'){ poly([[-58,-8],[0,-36],[58,-8],[0,20]]); poly([[-32,4],[32,4],[32,30],[0,42],[-32,30]]); g.lineWidth=7; g.beginPath(); g.moveTo(44,-2); g.lineTo(44,34); g.stroke(); }
+  else if (tipo === 'maletin'){ g.lineWidth=10; g.beginPath(); g.roundRect(-18,-44,36,26,8); g.stroke(); g.beginPath(); g.roundRect(-52,-26,104,68,12); g.fill(); g.fillStyle=color; g.fillRect(-52,2,104,8); }
+  else if (tipo === 'rayo'){ poly([[12,-60],[-34,8],[-4,8],[-14,60],[34,-12],[4,-12]]); }
+  else if (tipo === 'sobre'){ g.beginPath(); g.roundRect(-46,-30,92,62,8); g.fill(); g.strokeStyle=color; g.lineWidth=8; g.beginPath(); g.moveTo(-40,-22); g.lineTo(0,8); g.lineTo(40,-22); g.stroke(); }
+}
+function texturaPegatina(s){
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.translate(128,128);
+  g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 8; g.shadowOffsetY = 3;
+  trazar(g, s.forma, 112); g.fillStyle = '#fff'; g.fill();
+  g.shadowColor = 'transparent';
+  trazar(g, s.forma, 94); g.fillStyle = s.color; g.fill();
+  icono(g, s.icono, s.color);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
+/* ============ 5. Personaje de ejemplo (hecho con formas simples) ============ */
+function rampa(){ const t = new THREE.DataTexture(new Uint8Array([90,170,255]), 3, 1, THREE.RedFormat);
+  t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; }
+function personajeEjemplo(){
+  const grad = rampa(), contorno = new THREE.MeshBasicMaterial({ color:0x1b1b2f, side:THREE.BackSide });
+  const toon = c => new THREE.MeshToonMaterial({ color:c, gradientMap:grad });
+  const piel = toon('#ffd3b4'), pelo = toon('#2b2140'), camisa = toon('#2e6bff'), pantalon = toon('#1f2a44'), zapato = toon('#ff4f6d');
+  const pieza = (geo, mat, padre, pos, borde = 1.05) => {
+    const m = new THREE.Mesh(geo, mat); if (pos) m.position.set(...pos); padre.add(m);
+    if (borde){ const o = new THREE.Mesh(geo, contorno); o.scale.setScalar(borde); m.add(o); } return m; };
+  const raiz = new THREE.Group();
+  // cuerpo
+  const torso = pieza(new THREE.CapsuleGeometry(0.5,0.5,8,20), camisa, raiz, [0,1.15,0], 1.04);
+  [-1,1].forEach(s => { pieza(new THREE.CapsuleGeometry(0.17,0.42,6,12), pantalon, raiz, [s*0.22,0.5,0]);
+    const z = pieza(new THREE.SphereGeometry(0.2,16,12), zapato, raiz, [s*0.23,0.14,0.08]); z.scale.set(1,0.65,1.35); });
+  const brazos = [-1,1].map(s => { const piv = new THREE.Group(); piv.position.set(s*0.55,1.55,0); piv.rotation.z = s*0.28; raiz.add(piv);
+    pieza(new THREE.CapsuleGeometry(0.13,0.5,6,12), camisa, piv, [0,-0.35,0]);
+    pieza(new THREE.SphereGeometry(0.15,16,12), piel, piv, [0,-0.75,0]); return piv; });
+  // cabeza
+  const R = 0.85, cabeza = new THREE.Group(); cabeza.position.set(0,2.3,0); raiz.add(cabeza);
+  pieza(new THREE.SphereGeometry(R,48,32), piel, cabeza, null, 1.03);
+  [-1,1].forEach(s => pieza(new THREE.SphereGeometry(0.15,16,12), piel, cabeza, [s*0.84,0,0]));
+  const tapa = pieza(new THREE.SphereGeometry(0.9,48,24,0,Math.PI*2,0,Math.PI*0.38), pelo, cabeza, null, 1.03); tapa.rotation.x = -0.4;
+  const nuca = pieza(new THREE.SphereGeometry(0.88,48,24,0,Math.PI*2,0,Math.PI*0.42), pelo, cabeza, null, 1.03); nuca.rotation.x = -Math.PI/2;
+  const mechon = pieza(new THREE.ConeGeometry(0.16,0.45,12), pelo, cabeza, [0.12,0.95,-0.1]); mechon.rotation.z = -0.5;
+  const negro = new THREE.MeshBasicMaterial({ color:0x1b1b2f }), blanco = new THREE.MeshBasicMaterial({ color:0xffffff });
+  const ojos = [-1,1].map(s => { const d = new THREE.Vector3(s*0.3,0.05,0).setZ(Math.sqrt(1-0.09-0.0025));
+    const ojo = new THREE.Mesh(new THREE.SphereGeometry(0.09,16,12), negro); ojo.position.copy(d).multiplyScalar(R-0.005); ojo.scale.set(1,1.35,0.5);
+    const brillo = new THREE.Mesh(new THREE.SphereGeometry(0.03,8,8), blanco); brillo.position.set(0.03,0.04,0.09); ojo.add(brillo);
+    cabeza.add(ojo); return ojo; });
+  const boca = new THREE.Mesh(new THREE.TorusGeometry(0.09,0.022,8,16,Math.PI), negro);
+  boca.position.set(0,-0.3,Math.sqrt(R*R-0.09)+0.005); boca.rotation.set(-0.35,0,Math.PI); cabeza.add(boca);
+  // pegatinas: un plano curvado que se pega a la esfera de la cabeza
+  const pegatinas = {}, Rp = R + 0.012, lado = 0.3;
+  SECCIONES.forEach(s => {
+    const geo = new THREE.PlaneGeometry(lado, lado, 8, 8), pos = geo.attributes.position;
+    for (let i=0;i<pos.count;i++){ const x=pos.getX(i), y=pos.getY(i); pos.setZ(i, Math.sqrt(Rp*Rp-x*x-y*y)-Rp); }
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map:texturaPegatina(s), transparent:true, alphaTest:0.4 }));
+    const d = new THREE.Vector3(...s.dir).normalize();
+    m.position.copy(d).multiplyScalar(Rp); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), d);
+    m.userData.seccion = s.id; cabeza.add(m); pegatinas[s.id] = m;
+  });
+  let siguienteParpadeo = 2;
+  return { raiz, cabeza, brazos, pegatinas,
+    guino(){ return gsap.timeline().to(ojos[1].scale, { y:0.1, duration:0.08 }).to(ojos[1].scale, { y:1, duration:0.12, delay:0.28 }); },
+    update(dt, t){
+      torso.scale.set(1, 1 + Math.sin(t*2.2)*0.015, 1);
+      brazos.forEach((b,i) => { if (!b.userData.ocupado) b.rotation.x = Math.sin(t*1.6 + i*Math.PI)*0.08; });
+      if (t > siguienteParpadeo){ siguienteParpadeo = t + 2.5 + Math.random()*2.5;
+        ojos.forEach(o => gsap.to(o.scale, { y:0.12, duration:0.07, yoyo:true, repeat:1 })); }
+    } };
+}
+
+/* ============ 6. Cargar tu GLB (si hay uno configurado) ============ */
+async function personajeGLB(){
+  const gltf = await new GLTFLoader().loadAsync(CONFIG.modelUrl);
+  const m = gltf.scene, caja = new THREE.Box3().setFromObject(m), tam = caja.getSize(new THREE.Vector3());
+  m.scale.setScalar(CONFIG.altura / tam.y);
+  caja.setFromObject(m); m.position.y -= caja.min.y; m.position.x -= (caja.min.x + caja.max.x)/2;
+  const raiz = new THREE.Group(); raiz.add(m);
+  const pegatinas = {};
+  m.traverse(o => { if (o.name && o.name.startsWith(CONFIG.prefijoPegatina)){ const id = o.name.slice(CONFIG.prefijoPegatina.length); o.userData.seccion = id; pegatinas[id] = o; } });
+  // un objeto vacío sticker_<id> recibe una pegatina generada (mira hacia su eje +Z)
+  Object.entries(pegatinas).forEach(([id, o]) => {
+    const s = SECCIONES.find(x => x.id === id); let tieneMalla = false; o.traverse(c => { if (c.isMesh) tieneMalla = true; });
+    if (!s || tieneMalla) return;
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(CONFIG.tamPegatina, CONFIG.tamPegatina), new THREE.MeshBasicMaterial({ map:texturaPegatina(s), transparent:true, alphaTest:0.4 }));
+    pl.position.z = 0.004; o.add(pl);
+  });
+  // guiño: un párpado color piel con la línea de las pestañas, que baja sobre el ojo
+  let parpado = null; const anclaGuino = m.getObjectByName('guino');
+  if (anclaGuino) {
+    const { ancho, alto, piel } = CONFIG.guino, c = document.createElement('canvas'); c.width = 64; c.height = 40;
+    const g = c.getContext('2d'); g.fillStyle = piel; g.fillRect(0,0,64,40); g.fillStyle = '#1c1618'; g.fillRect(2,29,60,7);
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.magFilter = THREE.NearestFilter;
+    const geo = new THREE.PlaneGeometry(ancho, alto); geo.translate(0, -alto/2, 0);
+    parpado = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map:tx, roughness:0.85, metalness:0 }));
+    parpado.scale.y = 0.001; parpado.visible = false; anclaGuino.add(parpado);
+  }
+  // cejas: objetos vacíos ceja_izq / ceja_der (su escala = ancho y alto); se mueven al guiñar y de vez en cuando
+  const cejas = ['ceja_izq','ceja_der'].map(n => m.getObjectByName(n)).filter(Boolean);
+  const matCeja = new THREE.MeshStandardMaterial({ color:CONFIG.colorCejas, roughness:0.9, metalness:0 });
+  cejas.forEach(c => { c.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.012), matCeja)); c.userData.y0 = c.position.y; });
+  let siguientesCejas = 4;
+  const mixer = new THREE.AnimationMixer(m), clips = Object.fromEntries(gltf.animations.map(c => [c.name, c]));
+  if (clips[CONFIG.clipReposo]) mixer.clipAction(clips[CONFIG.clipReposo]).play();
+  const cabeza = m.getObjectByName('Head') || m.getObjectByName('head') || null;
+  return { raiz, cabeza, brazos:[], pegatinas, mov: CONFIG.movCabeza,
+    guino(){ if (!parpado) return null; parpado.visible = true;
+      const [ci, cd] = cejas, tl = gsap.timeline();
+      cejas.forEach(c => gsap.killTweensOf(c.position));
+      if (cd) tl.to(cd.position, { y:cd.userData.y0 - 0.012, duration:0.08 }, 0).to(cd.rotation, { z:-0.12, duration:0.08 }, 0)
+                .to(cd.position, { y:cd.userData.y0, duration:0.15 }, 0.46).to(cd.rotation, { z:0, duration:0.15 }, 0.46);
+      if (ci) tl.to(ci.position, { y:ci.userData.y0 + 0.024, duration:0.1 }, 0).to(ci.rotation, { z:-0.1, duration:0.1 }, 0)
+                .to(ci.position, { y:ci.userData.y0, duration:0.2 }, 0.5).to(ci.rotation, { z:0, duration:0.2 }, 0.5);
+      return tl.add(gsap.timeline().to(parpado.scale, { y:1, duration:0.08 }).to(parpado.scale, { y:0.001, duration:0.12, delay:0.3, onComplete:() => { parpado.visible = false; } }), 0); },
+    update(dt, t){ mixer.update(dt);
+      if (!clips[CONFIG.clipReposo]) { m.rotation.y = Math.sin(t*0.7)*0.06; }
+      if (t > siguientesCejas) { siguientesCejas = t + 5 + Math.random()*4;
+        cejas.forEach(c => { if (!gsap.isTweening(c.position)) gsap.to(c.position, { y:c.userData.y0 + 0.016, duration:0.18, yoyo:true, repeat:1, repeatDelay:0.35, ease:'power2.out' }); }); } },
+    clip(nombre){ const c = clips[nombre]; if (!c) return; const a = mixer.clipAction(c); a.reset().setLoop(THREE.LoopOnce,1).fadeIn(0.2).play(); a.clampWhenFinished = false; } };
+}
+
+/* ============ 7. Escena, cámara y animaciones ============ */
+async function iniciar(){
+  await document.fonts.load('700 40px Fredoka').catch(() => {});
+  const cont = $('stage');
+  const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  cont.appendChild(renderer.domElement);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7fb0, 1.6));
+  const sol = new THREE.DirectionalLight(0xffffff, 2.2); sol.position.set(3,5,4); scene.add(sol);
+
+  let p;
+  try { p = CONFIG.modelUrl ? await personajeGLB() : personajeEjemplo(); }
+  catch (err) { console.warn('No se pudo cargar el GLB, uso el personaje de ejemplo.', err); p = personajeEjemplo(); }
+  const rig = new THREE.Group(); rig.add(p.raiz); scene.add(rig);
+  const sombra = new THREE.Mesh(new THREE.CircleGeometry(1.1,40), new THREE.MeshBasicMaterial({ color:0x1b1b2f, transparent:true, opacity:0.14, depthWrite:false }));
+  sombra.rotation.x = -Math.PI/2; sombra.position.y = 0.002; scene.add(sombra);
+  const objetivos = Object.values(p.pegatinas);
+
+  // vista de la cámara: se interpola entre "reposo" y "leyendo tarjeta"
+  const vista = { x:0, y:1.65, d:7.5, mirar:1 };
+  function calcVista(abierta){
+    const w = cont.clientWidth, h = cont.clientHeight, asp = w / h, movil = w <= 700;
+    const base = movil ? { x:0, y:1.75, d: asp < 0.7 ? 9.6 : 8.4 } : { x:0, y:1.65, d:7.5 };
+    if (!abierta) return { ...base, mirar:1 };
+    const medioAlto = Math.tan(THREE.MathUtils.degToRad(17.5)) * base.d;
+    return movil ? { x:0, y:2.3 - 0.5*medioAlto, d:base.d, mirar:0 }
+                 : { x:0.42*medioAlto*asp, y:2.0, d:base.d, mirar:0 };
+  }
+  function ajustar(){ const w = cont.clientWidth, h = cont.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix();
+    gsap.killTweensOf(vista); Object.assign(vista, calcVista(!!activo)); }
+  new ResizeObserver(ajustar).observe(cont); ajustar();
+
+  // ratón: la cabeza te sigue con la mirada, y las pegatinas reaccionan al pasar por encima
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), mira = new THREE.Vector2(), tip = $('tip');
+  let hover = null, ocupado = false;
+  const seccionDe = o => { while (o && !o.userData.seccion) o = o.parent; return o ? o.userData.seccion : null; };
+  function impacto(e){
+    const r = renderer.domElement.getBoundingClientRect();
+    ptr.set((e.clientX - r.left)/r.width*2-1, -(e.clientY - r.top)/r.height*2+1);
+    ray.setFromCamera(ptr, camera);
+    const hit = ray.intersectObject(rig, true)[0];
+    return hit ? seccionDe(hit.object) : null;
+  }
+  renderer.domElement.addEventListener('pointermove', e => {
+    const id = impacto(e);
+    mira.copy(ptr);
+    if (id !== hover){
+      if (hover && p.pegatinas[hover]) gsap.to(p.pegatinas[hover].scale, { x:1, y:1, z:1, duration:0.2 });
+      hover = id;
+      if (id && p.pegatinas[id]) gsap.to(p.pegatinas[id].scale, { x:1.22, y:1.22, z:1.22, duration:0.25, ease:'back.out(3)' });
+      renderer.domElement.style.cursor = id ? 'pointer' : '';
+    }
+    const s = SECCIONES.find(x => x.id === id);
+    tip.classList.toggle('on', !!s && e.pointerType === 'mouse');
+    if (s){ tip.textContent = s.titulo; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; }
+  });
+  renderer.domElement.addEventListener('pointerleave', () => tip.classList.remove('on'));
+  renderer.domElement.addEventListener('click', e => { const id = impacto(e); if (id) abrir(id); else if (activo) cerrar(); });
+
+  // coreografías al pulsar una pegatina
+  const TAU = Math.PI * 2;
+  function coreografia(tipo){
+    const tl = gsap.timeline(), r = p.raiz, b = p.brazos[1];
+    tl.to(r.scale, { x:1.12, y:0.86, z:1.12, duration:0.14, ease:'power2.out' })
+      .to(r.scale, { x:0.95, y:1.08, z:0.95, duration:0.18 })
+      .to(r.position, { y: tipo === 'salto' ? 1.3 : 0.55, duration: tipo === 'salto' ? 0.45 : 0.32, ease:'power2.out' }, '<')
+      .to(rig.rotation, { y:'+=' + (tipo === 'salto' ? 2*TAU : TAU), duration: tipo === 'salto' ? 0.9 : 0.7, ease:'power2.inOut' }, '<')
+      .to(r.position, { y:0, duration:0.3, ease:'bounce.out' }, '>-0.35')
+      .to(r.scale, { x:1.1, y:0.9, z:1.1, duration:0.1 }, '>-0.12')
+      .to(r.scale, { x:1, y:1, z:1, duration:0.35, ease:'elastic.out(1,0.4)' });
+    if (tipo === 'saludo' && b){
+      b.userData.ocupado = true;
+      tl.to(b.rotation, { z:2.6, duration:0.3, ease:'back.out(2)' }, '>-0.2')
+        .to(b.rotation, { x:0.5, duration:0.16, yoyo:true, repeat:5, ease:'sine.inOut' })
+        .to(b.rotation, { z:0.28, x:0, duration:0.35, onComplete:() => { b.userData.ocupado = false; } });
+    }
+    if (tipo === 'asentir' && p.cabeza) tl.to(p.cabeza.rotation, { x:0.3 * (p.mov ?? 1), duration:0.15, yoyo:true, repeat:3 }, '>-0.2');
+    return tl;
+  }
+  function normalizar(){ rig.rotation.y = Math.atan2(Math.sin(rig.rotation.y), Math.cos(rig.rotation.y)); }
+
+  escena = {
+    enfocar(s, alTerminar){
+      if (ocupado) { alTerminar(); return; }
+      ocupado = true; gsap.killTweensOf(rig.rotation); normalizar();
+      const tl = gsap.timeline({ onComplete:() => { ocupado = false; } });
+      card.classList.remove('open');
+      const g = p.guino ? p.guino() : null;
+      if (g) tl.add(g, 0);
+      if (!reduced) tl.add(coreografia(s.anim), g ? 0.45 : 0);
+      if (p.clip) p.clip(s.clip || s.anim);
+      const giro = cont.clientWidth <= 700 ? 0.25 : CONFIG.giroTarjeta;
+      tl.to(rig.rotation, { y:() => giro + Math.round((rig.rotation.y - giro)/TAU)*TAU, duration:0.6, ease:'back.out(1.6)' }, reduced ? 0 : '>-0.25')
+        .to(vista, { ...calcVista(true), duration:0.8, ease:'power3.inOut' }, '<')
+        .call(alTerminar, null, '<0.25');
+    },
+    soltar(){
+      gsap.killTweensOf(rig.rotation); normalizar(); ocupado = false;
+      gsap.to(rig.rotation, { y:0, duration:0.7, ease:'back.out(1.4)' });
+      gsap.to(vista, { ...calcVista(false), duration:0.8, ease:'power3.inOut' });
+    }
+  };
+
+  const reloj = new THREE.Clock(), mirada = new THREE.Vector2();
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(reloj.getDelta(), 0.05), t = reloj.elapsedTime;
+    p.update(dt, t);
+    if (p.cabeza && p.cabeza.userData.libre !== false){
+      mirada.lerp(mira, 0.06);
+      p.cabeza.rotation.y = mirada.x * 0.35 * vista.mirar * (p.mov ?? 1);
+      if (!gsap.isTweening(p.cabeza.rotation)) p.cabeza.rotation.x = -mirada.y * 0.18 * vista.mirar * (p.mov ?? 1);
+    }
+    if (!reduced) objetivos.forEach((o,i) => { if (o.userData.seccion !== hover && !gsap.isTweening(o.scale)) o.scale.setScalar(1 + Math.sin(t*3 + i*1.3)*0.04); });
+    sombra.scale.setScalar(1 - p.raiz.position.y * 0.35);
+    camera.position.set(vista.x, vista.y + 0.4, vista.d);
+    camera.lookAt(vista.x, vista.y, 0);
+    renderer.render(scene, camera);
+  });
+  $('msg').style.opacity = 0;
+}
+iniciar().catch(err => { console.error(err); $('msg').textContent = 'No se pudo cargar la escena 3D. Usa los botones de abajo.'; });
+</script>
+</body>
+</html>
