@@ -75,11 +75,11 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 <body>
 <div id="stage" aria-hidden="true"></div>
 <header>
-  <h1>Liu</h1>
-  <p class="sub">Mi currículum, en 3D</p>
-  <p class="hint">Toca una pegatina de mi cara para conocerme.</p>
+  <h1 id="nombre">Liu</h1>
+  <p class="sub" id="subtitulo">Mi currículum, en 3D</p>
+  <p class="hint" id="pista">Toca una pegatina de mi cara para conocerme.</p>
 </header>
-<p class="note">Contenido de ejemplo: cámbialo en SECCIONES (ver README).</p>
+<p class="note" id="aviso">Contenido de ejemplo: cámbialo con el editor (editor.html).</p>
 <div id="msg">Cargando personaje…</div>
 <nav id="chips" aria-label="Secciones del currículum"></nav>
 <div id="tip"></div>
@@ -112,8 +112,8 @@ const CONFIG = {
   tamPegatina: 0.15      // tamaño de las pegatinas que se crean sobre objetos vacíos sticker_<id> (unidades del GLB)
 };
 
-/* ============ 2. CONTENIDO: tus secciones del CV ============ */
-const SECCIONES = [
+/* ============ 2. CONTENIDO: se lee de datos.json (edítalo con editor.html). Esto es solo la copia de reserva ============ */
+const SECCIONES_RESERVA = [
   { id:'sobre-mi', titulo:'Sobre mí', color:'#ff4f6d', forma:'estrella', icono:'hola', anim:'saludo',
     dir:[0.3,0.42,0.86], intro:'Hola, soy Liu. Me encanta convertir ideas en cosas que la gente disfruta usando.',
     items:[{t:'Curiosidad sin fin', p:'Aprendo haciendo: cada proyecto empieza con una pregunta y acaba con algo que se puede tocar.'},
@@ -143,6 +143,17 @@ const SECCIONES = [
            {t:'GitHub', link:'https://github.com/tu-usuario', txt:'github.com/tu-usuario'},
            {t:'LinkedIn', link:'https://www.linkedin.com/in/tu-usuario', txt:'linkedin.com/in/tu-usuario'}] }
 ];
+let DATOS = null;
+try { if (new URLSearchParams(location.search).has('borrador')) DATOS = JSON.parse(localStorage.getItem('cv-borrador') || 'null'); } catch (e) {}
+if (!DATOS) DATOS = await fetch('datos.json', { cache:'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+const SECCIONES = (DATOS && Array.isArray(DATOS.secciones) && DATOS.secciones.length ? DATOS.secciones : SECCIONES_RESERVA)
+  .map(s => ({ color:'#ff4f6d', forma:'circulo', icono:'', anim:'giro', dir:[0,0,1], items:[], ...s }));
+if (DATOS && DATOS.perfil) {
+  const pf = DATOS.perfil;
+  ['nombre','subtitulo','pista'].forEach(k => { if (typeof pf[k] === 'string') document.getElementById(k).textContent = pf[k]; });
+  const av = document.getElementById('aviso'); av.textContent = pf.aviso || ''; av.hidden = !pf.aviso;
+  if (pf.nombre) document.title = 'Currículum 3D de ' + pf.nombre;
+}
 
 /* ============ 3. Tarjetas y botones (funcionan aunque falle el 3D) ============ */
 const $ = id => document.getElementById(id);
@@ -455,7 +466,9 @@ async function iniciar(){
   });
   $('msg').style.opacity = 0;
 }
-iniciar().catch(err => { console.error(err); $('msg').textContent = 'No se pudo cargar la escena 3D. Usa los botones de abajo.'; });
+// #<id> en la dirección abre esa tarjeta al cargar (lo usa la vista previa del editor)
+const abrirDesdeHash = () => { const h = decodeURIComponent(location.hash.slice(1)); if (SECCIONES.some(x => x.id === h)) setTimeout(() => abrir(h), 300); };
+iniciar().then(abrirDesdeHash, err => { console.error(err); $('msg').textContent = 'No se pudo cargar la escena 3D. Usa los botones de abajo.'; abrirDesdeHash(); });
 </script>
 </body>
 </html>

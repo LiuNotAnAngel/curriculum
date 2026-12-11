@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Editor del currículum</title>
+<meta name="claude:search" content="Editor para cambiar los textos de un currículum web en 3D sin tocar código. Formulario por secciones con vista previa en vivo y botón para guardar los cambios en GitHub.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta tranquila y clara, del mismo mundo que el CV.
+   IDEA: la mesa de trabajo donde se preparan las pegatinas antes de pegarlas.
+   PICTURE: la vista previa en vivo del CV junto al formulario.
+   COLOUR and TYPE: franja amarilla, paneles blancos con borde tinta; Fredoka + Nunito.
+   LAYOUT: formulario a la izquierda, vista previa fija a la derecha; en móvil, una columna. */
+:root{color-scheme:light dark;--bg:light-dark(#fff8d9,#15172b);--band:light-dark(#ffd84d,#23264a);--card:light-dark(#fff,#1f2240);
+  --ink:light-dark(#1b1b2f,#f4f1ff);--soft:light-dark(#57536b,#b9b5d6);--line:light-dark(#1b1b2f,#3a3e6b);--blue:#2e6bff;--ok:#00875f;--bad:#d4283f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+.top{background:var(--band);padding:20px max(4vw,16px) 18px;border-bottom:2px solid var(--line)}
+h1{font:700 clamp(30px,4vw,44px)/1.05 Fredoka,system-ui,sans-serif;margin:0}
+.top p{margin:6px 0 0;max-width:70ch}
+h2{font:700 24px/1.1 Fredoka,system-ui,sans-serif;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:20px max(4vw,16px) 110px;max-width:1500px;margin:auto}
+.box{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin:0 0 18px}
+summary{font:500 18px Fredoka,system-ui,sans-serif;cursor:pointer;min-height:32px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+label small{font-weight:400;color:var(--soft)}
+input,select,textarea{width:100%;font:16px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+input[type=color]{padding:3px;width:64px}
+input[type=checkbox]{width:auto;min-height:auto;margin-right:8px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}
+button{font:500 16px Fredoka,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.main{background:var(--ink);color:var(--bg)}
+button.mini{min-height:36px;min-width:36px;padding:0 10px;font-size:15px}
+button:disabled{opacity:.45;cursor:default}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tabs button{display:inline-flex;align-items:center;gap:8px}
+.tabs button i{width:14px;height:14px;border-radius:50%;background:var(--c);outline:1.5px solid var(--line)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.item{border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:6px 14px 14px;margin:12px 0}
+.ihead{display:flex;align-items:center;gap:6px;margin-top:6px}
+.ihead b{flex:1;font:500 17px Fredoka,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item details{margin-top:10px}.item details summary{font-size:15px}
+.help{font-size:14px;color:var(--soft);margin:6px 0 0}
+.help a{color:inherit}
+.prev{position:sticky;top:16px;align-self:start}
+.frame{position:relative;height:min(78vh,820px);border:2px solid var(--line);border-radius:18px;overflow:hidden;background:var(--band)}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.prevbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;z-index:5}
+#estado{flex:1 1 240px;font-weight:700}
+#estado.ok{color:var(--ok)}#estado.bad{color:var(--bad)}
+.aviso{background:var(--band);border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.aviso p{margin:0;flex:1 1 260px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.prev{position:static}.frame{height:70vh}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Editor del currículum</h1>
+  <p>Cambia los textos, mira a la derecha cómo queda y pulsa <b>Guardar en GitHub</b>. La web pública se actualiza en uno o dos minutos.</p>
+</div>
+<main class="grid">
+  <section>
+    <div class="aviso" id="recuperar" hidden><p>Tienes cambios sin guardar de la última vez.</p><button id="recSi">Recuperarlos</button><button id="recNo">Descartar</button></div>
+    <details class="box" id="conexion">
+      <summary>Conexión con GitHub</summary>
+      <p class="help">Para guardar, el editor necesita un <b>token</b> de GitHub con permiso solo sobre este repositorio. Se crea una vez:</p>
+      <ol class="help">
+        <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">crear token (fine-grained)</a>.</li>
+        <li>Nombre: «Editor CV». Caducidad: la que quieras.</li>
+        <li>Repository access: <b>Only select repositories</b> → tu repositorio del CV.</li>
+        <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
+        <li>Generate token, cópialo y pégalo aquí.</li>
+      </ol>
+      <label for="token">Token</label>
+      <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+      <div class="row">
+        <div><label for="repo">Repositorio</label><input id="repo" value="LiuNotAnAngel/curriculum" spellcheck="false"></div>
+        <div><label for="rama">Rama</label><input id="rama" value="main" spellcheck="false"></div>
+      </div>
+      <label><input type="checkbox" id="recordar">Recordar en este navegador <small>(no lo marques en ordenadores compartidos)</small></label>
+    </details>
+
+    <fieldset class="box" style="margin-inline:0">
+      <h2>Tu cabecera</h2>
+      <div class="row">
+        <div><label for="p-nombre">Nombre</label><input id="p-nombre"></div>
+        <div><label for="p-subtitulo">Subtítulo</label><input id="p-subtitulo"></div>
+      </div>
+      <label for="p-pista">Frase de ayuda</label><input id="p-pista">
+      <label for="p-aviso">Aviso arriba a la derecha <small>(déjalo vacío para quitarlo)</small></label><input id="p-aviso">
+    </fieldset>
+
+    <div class="box">
+      <h2>Pegatinas</h2>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div id="seccion"></div>
+    </div>
+  </section>
+
+  <aside class="prev">
+    <div class="prevbar"><b>Vista previa</b><button class="mini" id="recargar">Actualizar</button></div>
+    <div class="frame"><iframe id="vista" title="Vista previa del currículum"></iframe></div>
+    <p class="help">La vista previa usa tus cambios aunque aún no los hayas guardado.</p>
+  </aside>
+</main>
+<div class="bar">
+  <span id="estado">Cargando datos…</span>
+  <button id="copiar">Copiar JSON</button>
+  <button id="deshacer">Descartar cambios</button>
+  <button class="main" id="guardar">Guardar en GitHub</button>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const FORMAS = [['estrella','Estrella'],['circulo','Círculo'],['placa','Cuadrado redondeado'],['hexagono','Hexágono'],['flor','Flor'],['corazon','Corazón']];
+const ICONOS = [['hola','«¡hola!»'],['birrete','Birrete'],['maletin','Maletín'],['rayo','Rayo'],['codigo','Código </>'],['sobre','Sobre de correo'],['','Ninguno']];
+const ANIMS = [['giro','Giro'],['salto','Doble giro con salto'],['saludo','Giro y saludo'],['asentir','Giro y asentir']];
+const BORRADOR = 'cv-editor-borrador';
+const store = { get(k){ try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch(e){ return null; } },
+  set(k, v, local){ try { (local ? localStorage : sessionStorage).setItem(k, v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch(e){} } };
+
+let datos = null, original = '', actual = 0, sucio = false, tPrev = null;
+
+function estado(txt, tipo){ const e = $('estado'); e.textContent = txt; e.className = tipo || ''; }
+const json = d => JSON.stringify(d, null, 2) + '\n';
+
+function limpiar(d){
+  const c = JSON.parse(JSON.stringify(d));
+  c.secciones.forEach(s => { s.items = (s.items || []).map(it => { const o = {};
+    for (const [k, v] of Object.entries(it)) { if (Array.isArray(v) ? v.length : (typeof v === 'string' ? v.trim() : v != null)) o[k] = Array.isArray(v) ? v : (typeof v === 'string' ? v.trim() : v); }
+    return o; }).filter(it => Object.keys(it).length); });
+  return c;
+}
+
+function cambiado(){
+  sucio = json(limpiar(datos)) !== original;
+  store.set(BORRADOR, JSON.stringify(datos), true);
+  store.set('cv-borrador', JSON.stringify(limpiar(datos)), true);
+  estado(sucio ? 'Cambios sin guardar' : 'Todo guardado');
+  $('guardar').disabled = !sucio; $('deshacer').disabled = !sucio;
+  clearTimeout(tPrev); tPrev = setTimeout(vistaPrevia, 1200);
+}
+function vistaPrevia(){
+  const s = datos && datos.secciones[actual];
+  $('vista').src = 'index.html?borrador=' + Date.now() + (s ? '#' + encodeURIComponent(s.id) : '');
+}
+
+/* ---- formulario ---- */
+function campo(tag, valor, alCambiar, attrs = {}){
+  const el = document.createElement(tag); Object.assign(el, attrs);
+  if (tag === 'select') attrs.opciones.forEach(([v, t]) => el.add(new Option(t, v)));
+  el.value = valor ?? '';
+  el.addEventListener('input', () => { alCambiar(el.value); cambiado(); });
+  return el;
+}
+function etiqueta(texto, el, ayuda){
+  const w = document.createElement('div'), l = document.createElement('label');
+  const id = 'f' + Math.random().toString(36).slice(2, 9); el.id = id; l.htmlFor = id; l.textContent = texto;
+  if (ayuda){ const sm = document.createElement('small'); sm.textContent = ' ' + ayuda; l.append(sm); }
+  w.append(l, el); return w;
+}
+function pintarPerfil(){
+  const p = datos.perfil = datos.perfil || {};
+  ['nombre','subtitulo','pista','aviso'].forEach(k => { const el = $('p-' + k); el.value = p[k] || ''; el.oninput = () => { p[k] = el.value; cambiado(); }; });
+}
+function pintarTabs(){
+  const t = $('tabs'); t.innerHTML = '';
+  datos.secciones.forEach((s, i) => { const b = document.createElement('button'); b.setAttribute('role','tab');
+    b.setAttribute('aria-selected', i === actual); b.style.setProperty('--c', s.color || '#999');
+    const dot = document.createElement('i'); b.append(dot, s.titulo || s.id);
+    b.onclick = () => { actual = i; pintarTabs(); pintarSeccion(); vistaPrevia(); }; t.append(b); });
+}
+function pintarSeccion(){
+  const s = datos.secciones[actual], cont = $('seccion'); cont.innerHTML = ''; cont.style.setProperty('--c', s.color);
+  const fila = document.createElement('div'); fila.className = 'row';
+  fila.append(etiqueta('Título', campo('input', s.titulo, v => { s.titulo = v; pintarTabs(); })),
+    etiqueta('Color', campo('input', s.color, v => { s.color = v; cont.style.setProperty('--c', v); pintarTabs(); }, { type:'color' })));
+  const fila2 = document.createElement('div'); fila2.className = 'row';
+  fila2.append(etiqueta('Forma', campo('select', s.forma, v => s.forma = v, { opciones:FORMAS })),
+    etiqueta('Dibujo', campo('select', s.icono, v => s.icono = v, { opciones:ICONOS })),
+    etiqueta('Animación', campo('select', s.anim, v => s.anim = v, { opciones:ANIMS })));
+  cont.append(fila, fila2, etiqueta('Frase de entrada', campo('textarea', s.intro, v => s.intro = v)));
+  const lista = document.createElement('div'); cont.append(lista);
+  (s.items = s.items || []).forEach((it, i) => lista.append(pintarItem(s, it, i)));
+  const mas = document.createElement('button'); mas.textContent = '+ Añadir elemento';
+  mas.onclick = () => { s.items.push({ t:'' }); pintarSeccion(); cambiado(); };
+  cont.append(mas);
+}
+function pintarItem(s, it, i){
+  const d = document.createElement('div'); d.className = 'item';
+  const h = document.createElement('div'); h.className = 'ihead';
+  const titulo = document.createElement('b'); titulo.textContent = it.t || 'Nuevo elemento';
+  const boton = (txt, aria, fn, off) => { const b = document.createElement('button'); b.className = 'mini'; b.textContent = txt; b.setAttribute('aria-label', aria); b.disabled = !!off; b.onclick = fn; return b; };
+  const mover = dlt => { const a = s.items; [a[i], a[i+dlt]] = [a[i+dlt], a[i]]; pintarSeccion(); cambiado(); };
+  h.append(titulo, boton('↑','Subir', () => mover(-1), i === 0), boton('↓','Bajar', () => mover(1), i === s.items.length - 1),
+    boton('✕','Borrar', () => { if (d.dataset.confirmar){ s.items.splice(i,1); pintarSeccion(); cambiado(); } else { d.dataset.confirmar = 1; titulo.textContent = '¿Borrar? Pulsa ✕ otra vez'; } }));
+  const fila = document.createElement('div'); fila.className = 'row';
+  fila.append(etiqueta('Título', campo('input', it.t, v => { it.t = v; titulo.textContent = v || 'Nuevo elemento'; })),
+    etiqueta('Detalles', campo('input', (it.m || []).join(' · '), v => it.m = v.split('·').map(x => x.trim()).filter(Boolean), { placeholder:'Lugar · 2019 – 2023' }), 'separa con ·'));
+  d.append(h, fila, etiqueta('Descripción', campo('textarea', it.p, v => it.p = v)));
+  const extra = document.createElement('details'); extra.open = !!((it.tags && it.tags.length) || it.link);
+  const sm = document.createElement('summary'); sm.textContent = 'Etiquetas y enlace'; extra.append(sm);
+  extra.append(etiqueta('Etiquetas', campo('input', (it.tags || []).join(', '), v => it.tags = v.split(',').map(x => x.trim()).filter(Boolean), { placeholder:'React, Blender, Figma' }), 'separa con comas'));
+  const fl = document.createElement('div'); fl.className = 'row';
+  fl.append(etiqueta('Enlace', campo('input', it.link, v => it.link = v, { type:'url', placeholder:'https://…' })),
+    etiqueta('Texto del enlace', campo('input', it.txt, v => it.txt = v)));
+  extra.append(fl); d.append(extra);
+  return d;
+}
+function pintarTodo(){ pintarPerfil(); pintarTabs(); pintarSeccion(); cambiado(); vistaPrevia(); }
+
+/* ---- conexión ---- */
+function cfg(){ return { token:$('token').value.trim(), repo:$('repo').value.trim(), rama:$('rama').value.trim() || 'main' }; }
+function guardarCfg(){ const c = cfg(), local = $('recordar').checked; store.del('cv-editor-cfg');
+  store.set('cv-editor-cfg', JSON.stringify(c), local); try { localStorage.setItem('cv-editor-recordar', local ? '1' : ''); } catch(e){} }
+['token','repo','rama','recordar'].forEach(id => $(id).addEventListener('change', guardarCfg));
+try { const c = JSON.parse(store.get('cv-editor-cfg') || 'null'); if (c){ $('token').value = c.token || ''; $('repo').value = c.repo || $('repo').value; $('rama').value = c.rama || 'main'; }
+  $('recordar').checked = localStorage.getItem('cv-editor-recordar') === '1'; } catch(e){}
+if (!cfg().token) $('conexion').open = true;
+
+const cabeceras = t => ({ Authorization:'Bearer ' + t, Accept:'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' });
+const b64 = txt => { const bytes = new TextEncoder().encode(txt); let s = ''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s); };
+const deb64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')), c => c.charCodeAt(0)));
+function errorGH(r){
+  if (r.status === 401) return 'El token no es válido o ha caducado. Crea uno nuevo en «Conexión con GitHub».';
+  if (r.status === 403 || r.status === 404) return 'El token no tiene permiso de escritura (Contents: Read and write) en ' + cfg().repo + ', o el nombre del repositorio está mal.';
+  if (r.status === 409) return 'Alguien cambió el archivo a la vez. Vuelve a pulsar Guardar.';
+  return 'GitHub respondió con un error ' + r.status + '.';
+}
+
+async function cargar(){
+  const c = cfg(); let texto = null;
+  if (c.token && c.repo){
+    try { const r = await fetch(`https://api.github.com/repos/${c.repo}/contents/datos.json?ref=${encodeURIComponent(c.rama)}`, { headers:cabeceras(c.token), cache:'no-store' });
+      if (r.ok) texto = deb64((await r.json()).content); } catch(e){}
+  }
+  if (!texto){ const r = await fetch('datos.json', { cache:'no-store' }); if (!r.ok) throw new Error('No encuentro datos.json'); texto = await r.text(); }
+  const d = JSON.parse(texto); if (!Array.isArray(d.secciones)) throw new Error('datos.json no tiene secciones');
+  original = json(limpiar(d)); return d;
+}
+
+async function guardar(){
+  const c = cfg();
+  if (!c.token){ $('conexion').open = true; $('token').focus(); estado('Pega tu token de GitHub para poder guardar.', 'bad'); return; }
+  const vacios = datos.secciones.filter(s => !String(s.titulo || '').trim());
+  if (vacios.length){ estado('Hay una pegatina sin título.', 'bad'); return; }
+  $('guardar').disabled = true; estado('Guardando…');
+  try {
+    const url = `https://api.github.com/repos/${c.repo}/contents/datos.json`;
+    const g = await fetch(url + '?ref=' + encodeURIComponent(c.rama), { headers:cabeceras(c.token), cache:'no-store' });
+    if (!g.ok && g.status !== 404) throw new Error(errorGH(g));
+    const sha = g.ok ? (await g.json()).sha : undefined;
+    const limpio = json(limpiar(datos));
+    const r = await fetch(url, { method:'PUT', headers:cabeceras(c.token), body:JSON.stringify({ message:'Actualizar datos del CV desde el editor', content:b64(limpio), branch:c.rama, sha }) });
+    if (!r.ok) throw new Error(errorGH(r));
+    original = limpio; store.del(BORRADOR); cambiado();
+    estado('Guardado ✓ Tu web se actualizará en 1 o 2 minutos.', 'ok');
+  } catch (e) { estado(e.message || 'No se pudo guardar.', 'bad'); $('guardar').disabled = false; }
+}
+
+$('guardar').onclick = guardar;
+$('recargar').onclick = vistaPrevia;
+$('deshacer').onclick = () => { if (!$('deshacer').dataset.confirmar){ $('deshacer').dataset.confirmar = 1; $('deshacer').textContent = '¿Seguro? Pulsa otra vez'; return; }
+  delete $('deshacer').dataset.confirmar; $('deshacer').textContent = 'Descartar cambios';
+  datos = JSON.parse(original); store.del(BORRADOR); pintarTodo(); };
+$('copiar').onclick = async () => { try { await navigator.clipboard.writeText(json(limpiar(datos))); estado('JSON copiado al portapapeles.', 'ok'); } catch(e){ estado('No se pudo copiar.', 'bad'); } };
+addEventListener('beforeunload', e => { if (sucio) { e.preventDefault(); e.returnValue = ''; } });
+
+cargar().then(d => {
+  datos = d;
+  let b = null; try { b = JSON.parse(store.get(BORRADOR) || 'null'); } catch(e){}
+  if (b && Array.isArray(b.secciones) && json(limpiar(b)) !== original){
+    $('recuperar').hidden = false;
+    $('recSi').onclick = () => { datos = b; $('recuperar').hidden = true; pintarTodo(); };
+    $('recNo').onclick = () => { store.del(BORRADOR); $('recuperar').hidden = true; };
+  }
+  pintarTodo();
+}).catch(e => estado('No pude cargar los datos: ' + e.message, 'bad'));
+}
+</script>
+</body>
+</html>

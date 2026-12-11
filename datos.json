@@ -1,0 +1,220 @@
+{
+  "perfil": {
+    "nombre": "Liu",
+    "subtitulo": "Mi currículum, en 3D",
+    "pista": "Toca una pegatina de mi cara para conocerme.",
+    "aviso": "Contenido de ejemplo: cámbialo con el editor (editor.html)."
+  },
+  "secciones": [
+    {
+      "id": "sobre-mi",
+      "titulo": "Sobre mí",
+      "color": "#ff4f6d",
+      "forma": "estrella",
+      "icono": "hola",
+      "anim": "saludo",
+      "dir": [
+        0.3,
+        0.42,
+        0.86
+      ],
+      "intro": "Hola, soy Liu. Me encanta convertir ideas en cosas que la gente disfruta usando.",
+      "items": [
+        {
+          "t": "Curiosidad sin fin",
+          "p": "Aprendo haciendo: cada proyecto empieza con una pregunta y acaba con algo que se puede tocar."
+        },
+        {
+          "t": "Base en Madrid",
+          "m": [
+            "España",
+            "Disponible en remoto"
+          ],
+          "p": "Abierto/a a colaborar en proyectos creativos y técnicos."
+        }
+      ]
+    },
+    {
+      "id": "formacion",
+      "titulo": "Formación",
+      "color": "#2e6bff",
+      "forma": "circulo",
+      "icono": "birrete",
+      "anim": "giro",
+      "dir": [
+        -0.5,
+        -0.22,
+        0.84
+      ],
+      "intro": "Dónde he estudiado y qué me llevé de cada etapa.",
+      "items": [
+        {
+          "t": "Grado en Ingeniería Informática",
+          "m": [
+            "Universidad de Madrid",
+            "2019 – 2023"
+          ],
+          "p": "Especialidad en gráficos por ordenador e interacción."
+        },
+        {
+          "t": "Curso de modelado 3D con Blender",
+          "m": [
+            "Formación online",
+            "2023"
+          ],
+          "p": "Modelado, rigging y animación de personajes estilizados."
+        }
+      ]
+    },
+    {
+      "id": "experiencia",
+      "titulo": "Experiencia",
+      "color": "#00b383",
+      "forma": "placa",
+      "icono": "maletin",
+      "anim": "salto",
+      "dir": [
+        0.5,
+        -0.22,
+        0.84
+      ],
+      "intro": "Dónde he trabajado y qué he construido allí.",
+      "items": [
+        {
+          "t": "Desarrollo frontend",
+          "m": [
+            "Estudio Lumen",
+            "2023 – hoy"
+          ],
+          "p": "Webs interactivas con React y Three.js para marcas y museos."
+        },
+        {
+          "t": "Prácticas de desarrollo web",
+          "m": [
+            "Agencia Norte",
+            "2022 – 2023"
+          ],
+          "p": "Maquetación, accesibilidad y pequeñas animaciones con GSAP."
+        }
+      ]
+    },
+    {
+      "id": "proyectos",
+      "titulo": "Proyectos",
+      "color": "#8a4dff",
+      "forma": "hexagono",
+      "icono": "rayo",
+      "anim": "giro",
+      "dir": [
+        -0.82,
+        0.18,
+        0.54
+      ],
+      "intro": "Cosas que he hecho porque me apetecía.",
+      "items": [
+        {
+          "t": "Este currículum en 3D",
+          "m": [
+            "Three.js · GSAP"
+          ],
+          "p": "Un personaje con pegatinas que cuenta mi historia."
+        },
+        {
+          "t": "Recetario de bolsillo",
+          "m": [
+            "React · PWA"
+          ],
+          "p": "App sin conexión para guardar y escalar recetas."
+        },
+        {
+          "t": "Bot de horarios",
+          "m": [
+            "Python"
+          ],
+          "p": "Avisa por chat de cambios de aula y de examen."
+        }
+      ]
+    },
+    {
+      "id": "habilidades",
+      "titulo": "Habilidades",
+      "color": "#ff8a00",
+      "forma": "flor",
+      "icono": "codigo",
+      "anim": "asentir",
+      "dir": [
+        0.82,
+        0.18,
+        0.54
+      ],
+      "intro": "Mi caja de herramientas.",
+      "items": [
+        {
+          "t": "Lenguajes",
+          "tags": [
+            "JavaScript",
+            "TypeScript",
+            "Python",
+            "GLSL"
+          ]
+        },
+        {
+          "t": "Web y 3D",
+          "tags": [
+            "React",
+            "Three.js",
+            "GSAP",
+            "HTML y CSS"
+          ]
+        },
+        {
+          "t": "Herramientas",
+          "tags": [
+            "Git",
+            "Blender",
+            "Figma",
+            "Vite"
+          ]
+        },
+        {
+          "t": "Idiomas",
+          "tags": [
+            "Español · nativo",
+            "Inglés · B2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contacto",
+      "titulo": "Contacto",
+      "color": "#e8338f",
+      "forma": "corazon",
+      "icono": "sobre",
+      "anim": "saludo",
+      "dir": [
+        -0.3,
+        0.42,
+        0.86
+      ],
+      "intro": "¿Hablamos? Respondo rápido.",
+      "items": [
+        {
+          "t": "Correo",
+          "link": "mailto:tu@correo.com",
+          "txt": "tu@correo.com"
+        },
+        {
+          "t": "GitHub",
+          "link": "https://github.com/tu-usuario",
+          "txt": "github.com/tu-usuario"
+        },
+        {
+          "t": "LinkedIn",
+          "link": "https://www.linkedin.com/in/tu-usuario",
+          "txt": "linkedin.com/in/tu-usuario"
+        }
+      ]
+    }
+  ]
+}

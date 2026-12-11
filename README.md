@@ -16,28 +16,24 @@ python3 -m http.server 8000
 
 Después abre la dirección que te indique (por ejemplo `http://localhost:8000`).
 
-## 1. Cambiar los textos del CV
+## 1. Cambiar los textos del CV (sin tocar código)
 
-Busca `const SECCIONES` en `index.html`. Cada sección es una pegatina:
+Todos los textos están en `datos.json`, y se editan con **`editor.html`**:
 
-```js
-{ id:'formacion',            // identificador (también el nombre de la pegatina en tu GLB)
-  titulo:'Formación',        // título de la tarjeta y del botón
-  color:'#2e6bff',           // color de la pegatina
-  forma:'circulo',           // estrella | circulo | placa | hexagono | flor | corazon
-  icono:'birrete',           // hola | birrete | maletin | rayo | codigo | sobre
-  anim:'giro',               // giro | salto | saludo | asentir
-  dir:[-0.5,-0.22,0.84],     // dónde va en la cara del personaje de ejemplo
-  intro:'Texto corto de entrada',
-  items:[ { t:'Título', m:['Lugar','2019 – 2023'], p:'Descripción' } ] }
-```
+1. Abre `https://liunotanangel.github.io/curriculum/editor.html`.
+2. La primera vez, despliega «Conexión con GitHub» y pega un token *fine-grained* con permiso **Contents: Read and write** solo sobre este repositorio. El editor explica cómo crearlo.
+3. Cambia tu nombre, la cabecera y cada pegatina: título, color, forma, dibujo, animación, frase de entrada y elementos. Los elementos se pueden añadir, reordenar y borrar.
+4. A la derecha ves la vista previa con tus cambios.
+5. Pulsa **Guardar en GitHub**. El editor hace un commit de `datos.json` y GitHub Pages publica la web en uno o dos minutos.
 
-Dentro de `items` puedes usar:
+El token se guarda solo en tu navegador, y solo si marcas «Recordar en este navegador». Sin token, el editor no puede guardar nada, aunque cualquiera pueda abrir la página.
+
+Si prefieres editar `datos.json` a mano, cada elemento admite:
 - `t` título, `m` lista de datos pequeños (lugar, fechas), `p` párrafo.
-- `tags:['React','Blender']` para mostrar etiquetas (habilidades, idiomas).
-- `link:'https://...'` y `txt:'texto visible'` para enlaces (contacto).
+- `tags:["React","Blender"]` etiquetas.
+- `link:"https://..."` y `txt:"texto visible"` para enlaces.
 
-Puedes añadir o quitar secciones: los botones de abajo y las pegatinas se crean solos.
+Los `id` de las secciones (`sobre-mi`, `formacion`...) deben coincidir con los objetos `sticker_<id>` del modelo; no los cambies.
 
 ## 2. Poner tu propio modelo 3D
 
