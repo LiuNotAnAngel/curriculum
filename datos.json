@@ -1,9 +1,9 @@
 {
   "perfil": {
-    "nombre": "Liu",
-    "subtitulo": "Mi currículum, en 3D",
+    "nombre": "Jiasheng Liu",
+    "subtitulo": "Mi CV",
     "pista": "Toca una pegatina de mi cara para conocerme.",
-    "aviso": "Contenido de ejemplo: cámbialo con el editor (editor.html)."
+    "aviso": ""
   },
   "secciones": [
     {
@@ -18,14 +18,14 @@
         0.42,
         0.86
       ],
-      "intro": "Hola, soy Liu. Me encanta convertir ideas en cosas que la gente disfruta usando.",
+      "intro": "Hola, soy Jiasheng. Me encanta convertir ideas en cosas que la gente disfruta usando.",
       "items": [
         {
           "t": "Curiosidad sin fin",
           "p": "Aprendo haciendo: cada proyecto empieza con una pregunta y acaba con algo que se puede tocar."
         },
         {
-          "t": "Base en Madrid",
+          "t": "Base en Calvià",
           "m": [
             "España",
             "Disponible en remoto"
@@ -52,17 +52,16 @@
           "t": "Grado en Ingeniería Informática",
           "m": [
             "Universidad de Madrid",
-            "2019 – 2023"
+            "2021 – 2026"
           ],
-          "p": "Especialidad en gráficos por ordenador e interacción."
-        },
-        {
-          "t": "Curso de modelado 3D con Blender",
-          "m": [
-            "Formación online",
-            "2023"
-          ],
-          "p": "Modelado, rigging y animación de personajes estilizados."
+          "p": "Especialidad en gráficos por ordenador e interacción.",
+          "tags": [
+            "HTML",
+            "JAVASCRIPT",
+            "JAVA",
+            "PYTHON",
+            "SQL"
+          ]
         }
       ]
     },
@@ -81,20 +80,20 @@
       "intro": "Dónde he trabajado y qué he construido allí.",
       "items": [
         {
-          "t": "Desarrollo frontend",
+          "t": "Prácticas de automatización",
           "m": [
-            "Estudio Lumen",
-            "2023 – hoy"
+            "Solsulet",
+            "Sept 2026 – Nov 2026"
           ],
-          "p": "Webs interactivas con React y Three.js para marcas y museos."
+          "p": "Desarrollar herramientas para automatizar asuntos administrativos interiores, creando webs y bases de datos."
         },
         {
-          "t": "Prácticas de desarrollo web",
+          "t": "Depediente en tiendas de sourvenir",
           "m": [
-            "Agencia Norte",
-            "2022 – 2023"
+            "2021 - 2026",
+            "Verano"
           ],
-          "p": "Maquetación, accesibilidad y pequeñas animaciones con GSAP."
+          "p": "Atender a los clientes, reponer estanterías, revisar albarán..."
         }
       ]
     },
@@ -120,18 +119,19 @@
           "p": "Un personaje con pegatinas que cuenta mi historia."
         },
         {
-          "t": "Recetario de bolsillo",
-          "m": [
-            "React · PWA"
-          ],
-          "p": "App sin conexión para guardar y escalar recetas."
-        },
-        {
-          "t": "Bot de horarios",
+          "t": "Bot de auto-research",
           "m": [
             "Python"
           ],
-          "p": "Avisa por chat de cambios de aula y de examen."
+          "p": "Programa automática que conecta a Gemini a través de su API para generar términos aleatorios y realizar búsqueadas."
+        },
+        {
+          "t": "Bot de realización automáticaa de tareas",
+          "m": [
+            "Kotlin",
+            "WIP!!"
+          ],
+          "p": "Una APP Android de uso personal que realiza ciertas interacciones de manera automática periódicamente a cierta APP de conseguir recompensa."
         }
       ]
     },
@@ -141,7 +141,7 @@
       "color": "#ff8a00",
       "forma": "flor",
       "icono": "codigo",
-      "anim": "asentir",
+      "anim": "salto",
       "dir": [
         0.82,
         0.18,
@@ -150,37 +150,24 @@
       "intro": "Mi caja de herramientas.",
       "items": [
         {
+          "t": "Idiomas",
+          "p": "Castellano y chino 👌,  catalán intermedio (puedo entender pero me cuesta comunicar en catalán), inglés B.1",
+          "tags": [
+            "Español",
+            "Chino",
+            "Catalán",
+            "Inglés"
+          ]
+        },
+        {
           "t": "Lenguajes",
           "tags": [
-            "JavaScript",
-            "TypeScript",
-            "Python",
-            "GLSL"
-          ]
-        },
-        {
-          "t": "Web y 3D",
-          "tags": [
-            "React",
-            "Three.js",
-            "GSAP",
-            "HTML y CSS"
-          ]
-        },
-        {
-          "t": "Herramientas",
-          "tags": [
-            "Git",
-            "Blender",
-            "Figma",
-            "Vite"
-          ]
-        },
-        {
-          "t": "Idiomas",
-          "tags": [
-            "Español · nativo",
-            "Inglés · B2"
+            "JAVA",
+            "PYTHON",
+            "HTML",
+            "JAVASCRIPT",
+            "SQL",
+            "R"
           ]
         }
       ]
@@ -201,18 +188,25 @@
       "items": [
         {
           "t": "Correo",
-          "link": "mailto:tu@correo.com",
-          "txt": "tu@correo.com"
+          "link": "liujiashengljs@gmail.com",
+          "txt": "liujiashengljs@gmail.com"
         },
         {
           "t": "GitHub",
-          "link": "https://github.com/tu-usuario",
-          "txt": "github.com/tu-usuario"
+          "link": "https://github.com/LiuNotAnAngel",
+          "txt": "Mi GitHub"
         },
         {
           "t": "LinkedIn",
-          "link": "https://www.linkedin.com/in/tu-usuario",
-          "txt": "linkedin.com/in/tu-usuario"
+          "link": "www.linkedin.com/in/jiasheng-liu-27b167194",
+          "txt": "Mi Linkedin"
+        },
+        {
+          "t": "Núm. teléfono",
+          "p": "Es recomendado primero enviarme mensajes por WhatsApp porque a veces cuelgo directamente a algunos números por sospecha de SPAM...",
+          "m": [
+            "613461975"
+          ]
         }
       ]
     }
